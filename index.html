@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Problem Definition Template</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    background: linear-gradient(170deg, #FAFAF8 0%, #F0EDE6 100%);
+    min-height: 100vh;
+    color: #1a1a2e;
+  }
+  .mono { font-family: "Courier New", Courier, monospace; }
+
+  /* ── Top Nav ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(250,250,248,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #e4e1db;
+    padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar-label { font-size: 11px; letter-spacing: 2px; color: #999; text-transform: uppercase; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .dots { display: flex; gap: 5px; align-items: center; }
+  .dot {
+    width: 10px; height: 10px; border-radius: 10px; border: none; padding: 0;
+    cursor: pointer; transition: all 0.3s; background: #ddd;
+  }
+  .dot.active { width: 22px; }
+  .summary-btn {
+    font-size: 12px; font-weight: 700; border: none; border-radius: 8px;
+    padding: 6px 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .summary-btn.off { color: #555; background: #edebe6; }
+  .summary-btn.on  { color: #fff; background: #1a1a2e; }
+
+  /* ── Content Area ── */
+  .content { padding: 36px 20px 100px; max-width: 740px; margin: 0 auto; }
+
+  /* ── Problem Entry ── */
+  .problem-entry { max-width: 560px; margin: 50px auto 0; text-align: center; }
+  .problem-entry .label { font-size: 11px; letter-spacing: 2px; color: #bbb; text-transform: uppercase; margin-bottom: 10px; }
+  .problem-entry h1 { font-size: 34px; font-weight: 700; margin: 0 0 8px; line-height: 1.25; }
+  .problem-entry p { font-size: 15px; color: #888; line-height: 1.7; margin: 0 0 28px; }
+  .problem-entry textarea {
+    width: 100%; padding: 16px 18px; border: 2px solid #ddd9d2; border-radius: 12px;
+    font-size: 16px; font-family: Georgia, serif; line-height: 1.6; color: #1a1a2e;
+    background: #fff; outline: none; resize: vertical;
+  }
+  .problem-entry textarea:focus { border-color: #1a1a2e; }
+
+  /* ── Phase Panel ── */
+  .phase-panel { max-width: 620px; margin: 0 auto; }
+  .phase-header { text-align: center; margin-bottom: 24px; }
+  .phase-badge {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    padding: 4px 12px; border-radius: 16px; letter-spacing: 1px;
+  }
+  .phase-count { font-size: 12px; margin-left: 10px; }
+  .phase-header h2 { font-size: 30px; font-weight: 700; margin: 8px 0 4px; line-height: 1.2; }
+  .phase-header .sub { font-size: 14px; color: #888; font-style: italic; margin: 4px 0 0; }
+
+  .guidance { border-radius: 12px; padding: 14px 18px; margin-bottom: 22px; border-left: 4px solid; }
+  .guidance p { margin: 0; font-size: 14px; line-height: 1.7; }
+
+  /* ── Prior Phase Reference ── */
+  .prior-ref { margin-bottom: 28px; border-radius: 14px; border: 1.5px solid; background: #fff; overflow: hidden; }
+  .prior-ref-header {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; border: none; cursor: pointer; gap: 10px;
+  }
+  .prior-ref-header-left { display: flex; align-items: center; gap: 8px; }
+  .prior-ref-body { padding: 12px 16px; }
+  .prior-ref-item { display: flex; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+  .prior-ref-item:last-child { margin-bottom: 0; }
+  .prior-ref-num { font-size: 11px; font-weight: 700; min-width: 16px; }
+  .prior-ref-text { font-size: 14px; line-height: 1.55; color: #555; }
+  .chevron { font-size: 14px; transition: transform 0.2s; display: inline-block; }
+  .chevron.collapsed { transform: rotate(-90deg); }
+
+  /* ── Entry Cards ── */
+  .entry-card {
+    background: #fff; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+    display: flex; align-items: flex-start; gap: 12px;
+    border: 1.5px solid; transition: box-shadow 0.2s, border-color 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .entry-num {
+    width: 26px; height: 26px; min-width: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; margin-top: 2px;
+  }
+  .entry-card textarea {
+    width: 100%; border: none; outline: none; resize: vertical;
+    font-family: Georgia, serif; font-size: 15px; line-height: 1.6;
+    color: #1a1a2e; background: transparent; padding: 0;
+  }
+  .entry-text {
+    margin: 0; font-family: Georgia, serif; font-size: 15px;
+    line-height: 1.6; color: #1a1a2e; cursor: pointer; min-height: 24px;
+  }
+  .entry-del {
+    background: none; border: none; color: #ccc; cursor: pointer;
+    font-size: 18px; padding: 2px 6px; border-radius: 4px; margin-top: 2px; line-height: 1;
+  }
+  .entry-del:hover { color: #e74c3c; }
+
+  .add-btn {
+    width: 100%; padding: 13px; border-radius: 12px; background: transparent;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    margin-top: 4px; border: 2px dashed;
+  }
+
+  /* ── Navigation ── */
+  .nav { display: flex; justify-content: space-between; max-width: 620px; margin: 36px auto 0; }
+  .nav-back {
+    font-size: 13px; font-weight: 700; color: #666; background: none;
+    border: none; cursor: pointer; padding: 10px 4px;
+  }
+  .nav-back:disabled { color: #ccc; cursor: default; }
+  .nav-next {
+    font-size: 14px; font-weight: 700; color: #fff; border: none;
+    border-radius: 10px; padding: 11px 26px; cursor: pointer; transition: all 0.25s;
+  }
+  .nav-next:disabled { color: #aaa; background: #e4e1db !important; box-shadow: none !important; cursor: default; }
+
+  /* ── Summary ── */
+  .summary-title { text-align: center; margin-bottom: 32px; }
+  .summary-title .label { font-size: 11px; letter-spacing: 2px; color: #aaa; text-transform: uppercase; margin-bottom: 6px; }
+  .summary-title h2 { font-size: 28px; font-weight: 700; }
+  .summary-section { margin-bottom: 24px; padding-left: 18px; border-left: 4px solid; }
+  .summary-section .sec-label { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+  .summary-section .sec-q { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  .summary-item { display: flex; gap: 8px; margin-bottom: 4px; align-items: baseline; }
+  .summary-item .num { font-size: 11px; font-weight: 700; }
+  .summary-item .txt { font-size: 15px; line-height: 1.6; color: #333; }
+  .summary-empty { font-size: 14px; color: #bbb; font-style: italic; }
+  .summary-actions { display: flex; justify-content: center; gap: 12px; margin-top: 32px; }
+  .btn-back-edit {
+    font-size: 13px; font-weight: 700; color: #666; background: #edebe6;
+    border: none; border-radius: 10px; padding: 10px 24px; cursor: pointer;
+  }
+  .btn-download {
+    font-size: 13px; font-weight: 700; color: #fff; background: #1a1a2e;
+    border: none; border-radius: 10px; padding: 10px 24px; cursor: pointer;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ── TOP NAV ── -->
+<div class="topbar">
+  <span class="mono topbar-label">Problem Definition Template</span>
+  <div class="topbar-right">
+    <div class="dots" id="dots"></div>
+    <button class="mono summary-btn off hidden" id="summaryBtn" onclick="toggleSummary()">Summary</button>
+  </div>
+</div>
+
+<!-- ── CONTENT ── -->
+<div class="content" id="content">
+
+  <!-- Problem Entry -->
+  <div id="view-problem" class="problem-entry">
+    <div class="mono label">Begin Here</div>
+    <h1>What is the problem?</h1>
+    <p>State the problem as you understand it. You always have a chance to edit as your responses may clarify underlying issues or reveal new directions for investigation.</p>
+    <textarea id="problemInput" rows="4" placeholder="Describe the problem you want to investigate…"></textarea>
+  </div>
+
+  <!-- Phase Panel (template, populated by JS) -->
+  <div id="view-phase" class="phase-panel hidden"></div>
+
+  <!-- Summary -->
+  <div id="view-summary" class="hidden"></div>
+
+  <!-- Navigation -->
+  <div class="nav" id="nav">
+    <button class="mono nav-back" id="btnBack" onclick="goBack()" disabled>← Back</button>
+    <button class="mono nav-next" id="btnNext" onclick="goNext()">Continue →</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const PHASES = [
+  { key:"know", number:"01", title:"First Thought", subtitle:"Mapping Existing Knowledge",
+    question:"What do I already know?",
+    prompt:"List everything you already know that's relevant to this problem. Prior knowledge, experiences, facts, assumptions — get it all out.",
+    placeholder:"e.g. I know that renewable energy reduces carbon emissions…",
+    color:"#2D6A4F", bg:"#D8F3DC", accent:"#40916C" },
+  { key:"gaps", number:"02", title:"Second Thought", subtitle:"Discovering the Limits",
+    question:"What don't I know?",
+    prompt:"Look at what you listed above. For each item, ask: is this certain? What's unclear, missing, or assumed? Where does your knowledge run out?",
+    placeholder:"e.g. I don't know how energy storage at scale actually works…",
+    color:"#7B2CBF", bg:"#F0E6FF", accent:"#9D4EDD" },
+  { key:"resources", number:"03", title:"Third Thought", subtitle:"Connecting to External Resources",
+    question:"How can I find out?",
+    prompt:"For each gap listed above, think about where and how you could find answers. People, books, databases, experiments — be specific.",
+    placeholder:"e.g. I could interview an electrical engineer about grid storage…",
+    color:"#C44536", bg:"#FEEAE4", accent:"#E76F51" },
+  { key:"schedule", number:"04", title:"Fourth Thought", subtitle:"Scheduling Actions",
+    question:"When can I do that?",
+    prompt:"Turn each research strategy above into a concrete action. Set deadlines, assign priorities, and commit to a timeline.",
+    placeholder:"e.g. By Friday: email Dr. Ruiz about battery chemistry…",
+    color:"#023E8A", bg:"#E0F2FE", accent:"#0077B6" }
+];
+
+let step = -1;            // -1 = problem, 0-3 = phases
+let showingSummary = false;
+let problem = "";
+let data = { 0:[], 1:[], 2:[], 3:[] };
+let idCounter = 1;
+let priorRefCollapsed = false;
+
+// ── LOCAL STORAGE (auto-save) ──
+const STORAGE_KEY = "pdt_autosave";
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      problem: problem,
+      data: data,
+      step: step,
+      idCounter: idCounter
+    }));
+  } catch(e) { /* storage full or unavailable — fail silently */ }
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    var s = JSON.parse(raw);
+    if (s.problem !== undefined) problem = s.problem;
+    if (s.data) data = s.data;
+    if (s.step !== undefined) step = s.step;
+    if (s.idCounter) idCounter = s.idCounter;
+    return true;
+  } catch(e) { return false; }
+}
+
+function clearSavedState() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+}
+
+// ── HELPERS ──
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const $ = id => document.getElementById(id);
+
+function getTotalIdeas() {
+  return Object.values(data).flat().filter(e => e.text).length;
+}
+function getFilledCount(phaseIdx) {
+  return (data[phaseIdx]||[]).filter(e => e.text).length;
+}
+function canProceed() {
+  if (step === -1) return problem.trim().length > 0;
+  return getFilledCount(step) > 0;
+}
+
+// ── RENDER DOTS ──
+function renderDots() {
+  const dots = $("dots");
+  let html = '<button class="dot mono' + (step === -1 && !showingSummary ? ' active' : '') + '" '
+    + 'style="background:' + (step === -1 && !showingSummary ? '#1a1a2e' : (problem.trim() ? '#1a1a2e66' : '#ddd')) + ';" '
+    + 'onclick="jumpTo(-1)" title="Problem statement"></button>';
+  PHASES.forEach((p, i) => {
+    const has = getFilledCount(i) > 0;
+    const active = step === i && !showingSummary;
+    html += '<button class="dot mono' + (active ? ' active' : '') + '" '
+      + 'style="background:' + (active ? p.accent : (has ? p.accent+'77' : '#ddd')) + ';" '
+      + 'onclick="jumpTo(' + i + ')" title="' + esc(p.title) + '"></button>';
+  });
+  dots.innerHTML = html;
+
+  const btn = $("summaryBtn");
+  if (getTotalIdeas() > 0) {
+    btn.classList.remove("hidden");
+    btn.textContent = showingSummary ? "✕ Close" : "Summary";
+    btn.className = "mono summary-btn " + (showingSummary ? "on" : "off");
+  } else {
+    btn.classList.add("hidden");
+  }
+}
+
+// ── RENDER VIEWS ──
+function render() {
+  problem = ($("problemInput") || {}).value || problem;
+  renderDots();
+
+  $("view-problem").classList.toggle("hidden", step !== -1 || showingSummary);
+  $("view-phase").classList.toggle("hidden", step < 0 || showingSummary);
+  $("view-summary").classList.toggle("hidden", !showingSummary);
+  $("nav").classList.toggle("hidden", showingSummary);
+
+  if (showingSummary) {
+    renderSummary();
+  } else if (step >= 0) {
+    renderPhase();
+  }
+
+  // Nav buttons
+  $("btnBack").disabled = (step === -1);
+  const next = $("btnNext");
+  const cp = canProceed();
+  next.disabled = !cp;
+  next.textContent = step === 3 ? "View Summary →" : "Continue →";
+  const phase = step >= 0 ? PHASES[step] : null;
+  next.style.background = cp ? (phase ? phase.accent : "#1a1a2e") : "#e4e1db";
+  next.style.boxShadow = cp ? "0 2px 10px rgba(0,0,0,0.1)" : "none";
+}
+
+// ── RENDER PHASE ──
+function renderPhase() {
+  const p = PHASES[step];
+  const entries = data[step] || [];
+  const filled = entries.filter(e => e.text).length;
+  let html = "";
+
+  // Prior phase reference
+  if (step > 0) {
+    const prev = PHASES[step - 1];
+    const prevEntries = (data[step - 1] || []).filter(e => e.text);
+    if (prevEntries.length > 0) {
+      html += '<div class="prior-ref" style="border-color:' + prev.bg + ';">';
+      html += '<button class="prior-ref-header" style="background:' + prev.bg + ';" onclick="togglePriorRef()">';
+      html += '<div class="prior-ref-header-left">';
+      html += '<span class="mono" style="font-size:11px;font-weight:700;color:' + prev.accent + ';">PHASE ' + prev.number + '</span>';
+      html += '<span style="font-size:14px;font-weight:600;color:' + prev.color + ';">' + esc(prev.question) + '</span>';
+      html += '<span class="mono" style="font-size:11px;color:' + prev.accent + '99;">(' + prevEntries.length + ')</span>';
+      html += '</div>';
+      html += '<span class="chevron' + (priorRefCollapsed ? ' collapsed' : '') + '" style="color:' + prev.accent + ';">▾</span>';
+      html += '</button>';
+      if (!priorRefCollapsed) {
+        html += '<div class="prior-ref-body">';
+        prevEntries.forEach((e, i) => {
+          html += '<div class="prior-ref-item">';
+          html += '<span class="mono prior-ref-num" style="color:' + prev.accent + ';">' + (i+1) + '.</span>';
+          html += '<span class="prior-ref-text">' + esc(e.text) + '</span>';
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+    }
+  }
+
+  // Phase header
+  html += '<div class="phase-header">';
+  html += '<div>';
+  html += '<span class="mono phase-badge" style="color:' + p.accent + ';background:' + p.bg + ';">PHASE ' + p.number + '</span>';
+  if (filled > 0) html += '<span class="mono phase-count" style="color:' + p.accent + ';">' + filled + ' idea' + (filled !== 1 ? 's' : '') + '</span>';
+  html += '</div>';
+  html += '<h2 style="color:' + p.color + ';">' + esc(p.question) + '</h2>';
+  html += '<p class="sub">' + esc(p.subtitle) + '</p>';
+  html += '</div>';
+
+  // Guidance
+  html += '<div class="guidance" style="background:' + p.bg + ';border-left-color:' + p.accent + ';">';
+  html += '<p style="color:' + p.color + ';">💡 ' + esc(p.prompt) + '</p>';
+  html += '</div>';
+
+  // Entries
+  entries.forEach((e, i) => {
+    const isEditing = !e.text;
+    html += '<div class="entry-card" style="border-color:' + (isEditing ? p.accent : p.bg) + ';box-shadow:' + (isEditing ? '0 0 0 2px '+p.accent+'22' : '0 1px 3px rgba(0,0,0,0.04)') + ';">';
+    html += '<span class="mono entry-num" style="background:' + p.bg + ';color:' + p.color + ';">' + (i+1) + '</span>';
+    html += '<div style="flex:1;">';
+    if (isEditing) {
+      html += '<textarea id="entry-edit-' + e.id + '" rows="2" placeholder="' + esc(p.placeholder) + '" '
+        + 'onblur="saveEntry(' + i + ',this)" '
+        + 'onkeydown="entryKey(event,' + i + ',this)"'
+        + '>' + esc(e.text) + '</textarea>';
+    } else {
+      html += '<p class="entry-text" onclick="editEntry(' + i + ')">' + esc(e.text) + '</p>';
+    }
+    html += '</div>';
+    html += '<button class="entry-del" onclick="deleteEntry(' + i + ')">×</button>';
+    html += '</div>';
+  });
+
+  // Add button
+  html += '<button class="mono add-btn" style="color:' + p.accent + ';border-color:' + p.accent + '44;" '
+    + 'onmouseover="this.style.background=\'' + p.bg + '\';this.style.borderColor=\'' + p.accent + '\';" '
+    + 'onmouseout="this.style.background=\'transparent\';this.style.borderColor=\'' + p.accent + '44\';" '
+    + 'onclick="addEntry()">+ Add an idea</button>';
+
+  $("view-phase").innerHTML = html;
+
+  // Auto-focus new entries
+  entries.forEach(e => {
+    if (!e.text) {
+      const el = document.getElementById("entry-edit-" + e.id);
+      if (el) el.focus();
+    }
+  });
+}
+
+// ── RENDER SUMMARY ──
+function renderSummary() {
+  let html = '<div class="summary-title">';
+  html += '<div class="mono label">Your Thinking Map</div>';
+  html += '<h2>' + esc(problem || "Untitled Problem") + '</h2>';
+  html += '</div>';
+
+  PHASES.forEach((p, i) => {
+    const items = (data[i]||[]).filter(e => e.text);
+    html += '<div class="summary-section" style="border-left-color:' + p.accent + ';">';
+    html += '<div class="mono sec-label" style="color:' + p.accent + ';">' + p.number + ' · ' + p.title + '</div>';
+    html += '<div class="sec-q" style="color:' + p.color + ';">' + esc(p.question) + '</div>';
+    if (items.length === 0) {
+      html += '<div class="summary-empty">No entries yet</div>';
+    } else {
+      items.forEach((e, j) => {
+        html += '<div class="summary-item">';
+        html += '<span class="mono num" style="color:' + p.accent + ';">' + (j+1) + '.</span>';
+        html += '<span class="txt">' + esc(e.text) + '</span>';
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+  });
+
+  html += '<div style="background:#FFF8E7;border-radius:12px;padding:16px 20px;margin-top:32px;border-left:4px solid #E6A817;text-align:left;">';
+  html += '<p style="margin:0;font-size:14px;line-height:1.7;color:#8B6914;">💭 Has your understanding of the problem shifted? You can revise your problem statement and work through the phases again — your current entries will be preserved so you can refine them.</p>';
+  html += '</div>';
+
+  html += '<div class="summary-actions" style="flex-wrap:wrap;">';
+  html += '<button class="mono btn-back-edit" onclick="reviseProblem()">✎ Revise the Problem</button>';
+  html += '<button class="mono btn-back-edit" onclick="toggleSummary()">← Back to editing</button>';
+  html += '<button class="mono btn-download" onclick="downloadSummary()">↓ Download PDF</button>';
+  html += '</div>';
+
+  $("view-summary").innerHTML = html;
+}
+
+// ── ACTIONS ──
+function reviseProblem() {
+  showingSummary = false;
+  step = -1;
+  saveState();
+  render();
+  // Focus the problem textarea so they can edit immediately
+  setTimeout(function(){ $("problemInput").focus(); }, 100);
+}
+
+function jumpTo(i) {
+  if (i >= 0 && !problem.trim()) return;
+  priorRefCollapsed = false;
+  showingSummary = false;
+  step = i;
+  saveState();
+  render();
+}
+
+function toggleSummary() {
+  showingSummary = !showingSummary;
+  render();
+}
+
+function togglePriorRef() {
+  priorRefCollapsed = !priorRefCollapsed;
+  renderPhase();
+}
+
+function goNext() {
+  if (!canProceed()) return;
+  if (step === -1) { problem = $("problemInput").value.trim(); }
+  if (step < 3) { step++; priorRefCollapsed = false; }
+  else { showingSummary = true; }
+  saveState();
+  render();
+}
+
+function goBack() {
+  if (showingSummary) { showingSummary = false; render(); return; }
+  if (step > -1) { step--; priorRefCollapsed = false; saveState(); render(); }
+}
+
+function addEntry() {
+  data[step].push({ text: "", id: idCounter++ });
+  renderPhase();
+  updateNav();
+}
+
+function saveEntry(idx, el) {
+  var t = el.value.trim();
+  if (t) { data[step][idx].text = t; }
+  else { data[step].splice(idx, 1); }
+  saveState();
+  renderPhase();
+  updateNav();
+  renderDots();
+}
+
+function entryKey(e, idx, el) {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEntry(idx, el); }
+}
+
+function editEntry(idx) {
+  data[step][idx].text_backup = data[step][idx].text;
+  data[step][idx].text = "";
+  renderPhase();
+  // Restore text in the textarea
+  const entry = data[step][idx];
+  const el = document.getElementById("entry-edit-" + entry.id);
+  if (el) {
+    el.value = entry.text_backup;
+    el.focus();
+  }
+}
+
+function deleteEntry(idx) {
+  data[step].splice(idx, 1);
+  saveState();
+  renderPhase();
+  updateNav();
+  renderDots();
+}
+
+function updateNav() {
+  const cp = canProceed();
+  const next = $("btnNext");
+  next.disabled = !cp;
+  const phase = step >= 0 ? PHASES[step] : null;
+  next.style.background = cp ? (phase ? phase.accent : "#1a1a2e") : "#e4e1db";
+  next.style.boxShadow = cp ? "0 2px 10px rgba(0,0,0,0.1)" : "none";
+}
+
+// ── DOWNLOAD PDF ──
+function downloadSummary() {
+  var date = new Date().toLocaleDateString("en-US", { year:"numeric", month:"long", day:"numeric" });
+  var title = esc(problem) || "Untitled Problem";
+
+  var sections = "";
+  PHASES.forEach(function(p, i) {
+    var items = (data[i]||[]).filter(function(e){ return e.text; });
+    var itemsHtml = "";
+    if (items.length === 0) {
+      itemsHtml = '<p style="color:#999;font-style:italic;margin:4px 0;">No entries</p>';
+    } else {
+      items.forEach(function(e, j) {
+        itemsHtml += '<div style="display:flex;gap:8px;margin:4px 0;align-items:baseline;">'
+          + '<span style="color:'+p.accent+';font-family:monospace;font-size:11px;font-weight:700;min-width:18px;">'+(j+1)+'.</span>'
+          + '<span style="font-family:Georgia,serif;font-size:14px;line-height:1.6;color:#333;">'+esc(e.text)+'</span>'
+          + '</div>';
+      });
+    }
+    sections += '<div style="margin-bottom:24px;border-left:4px solid '+p.accent+';padding-left:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">'
+      + '<p style="font-family:monospace;font-size:11px;font-weight:700;color:'+p.accent+';margin:0 0 2px;letter-spacing:0.5px;">PHASE '+p.number+' &middot; '+p.title.toUpperCase()+'</p>'
+      + '<p style="font-family:Georgia,serif;font-size:16px;font-weight:600;color:'+p.color+';margin:0 0 8px;">'+p.question+'</p>'
+      + itemsHtml + '</div>';
+  });
+
+  var bodyContent = ''
+    + '<p style="font-family:monospace;font-size:10px;letter-spacing:2px;color:#aaa;text-transform:uppercase;margin:0 0 6px;">PROBLEM DEFINITION TEMPLATE</p>'
+    + '<h1 style="font-size:24px;font-weight:700;margin:0 0 4px;">'+title+'</h1>'
+    + '<p style="font-family:monospace;font-size:11px;color:#aaa;margin:0 0 20px;">'+date+'</p>'
+    + '<hr style="border:none;border-top:1px solid #e4e1db;margin:0 0 20px;">'
+    + sections
+    + '<hr style="border:none;border-top:1px solid #e4e1db;margin:20px 0 10px;">'
+    + '<p style="font-family:monospace;font-size:9px;color:#bbb;text-align:center;">Generated with the Problem Definition Template</p>'
+    + '<p class="no-print" style="text-align:center;margin-top:30px;">'
+    + '<button onclick="window.print()" style="font-family:monospace;font-size:14px;font-weight:700;color:#fff;background:#1a1a2e;border:none;border-radius:10px;padding:12px 28px;cursor:pointer;">Save as PDF (Print)</button>'
+    + '&nbsp;&nbsp;'
+    + '<button onclick="window.close()" style="font-family:monospace;font-size:14px;font-weight:700;color:#666;background:#edebe6;border:none;border-radius:10px;padding:12px 28px;cursor:pointer;">Close</button>'
+    + '</p>';
+
+  var fullHtml = '<!DOCTYPE html><html><head><meta charset="utf-8">'
+    + '<title>PDT Summary – '+title+'</title>'
+    + '<style>'
+    + '@page { margin: 20mm 18mm; }'
+    + 'body { font-family: Georgia, "Times New Roman", serif; max-width: 700px; margin: 0 auto; padding: 24px; color: #1a1a2e; -webkit-print-color-adjust: exact; print-color-adjust: exact; }'
+    + '@media print { .no-print { display: none !important; } }'
+    + '</style>'
+    + '</head><body>' + bodyContent + '</body></html>';
+
+  // Open in new tab
+  var w = window.open('', '_blank');
+  if (w) {
+    w.document.write(fullHtml);
+    w.document.close();
+  } else {
+    // If pop-ups blocked, download as file instead
+    var blob = new Blob([fullHtml], { type: "text/html" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    var slug = (problem||"untitled").slice(0,40).replace(/[^a-zA-Z0-9 ]/g,"").replace(/ +/g,"-");
+    a.download = "PDT-" + slug + ".html";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+  }
+}
+
+// ── START OVER ──
+function startOver() {
+  if (!confirm("This will erase all your entries and start fresh. Are you sure?")) return;
+  clearSavedState();
+  problem = "";
+  data = { 0:[], 1:[], 2:[], 3:[] };
+  step = -1;
+  idCounter = 1;
+  showingSummary = false;
+  priorRefCollapsed = false;
+  $("problemInput").value = "";
+  render();
+}
+
+// ── INIT ──
+var hadSavedState = loadState();
+$("problemInput").value = problem;
+
+$("problemInput").addEventListener("input", function() {
+  problem = this.value;
+  saveState();
+  updateNav();
+});
+
+// Add "Start Over" link to the top bar
+var resetBtn = document.createElement("button");
+resetBtn.className = "mono summary-btn off";
+resetBtn.textContent = "Start Over";
+resetBtn.style.cssText = "font-size:11px;color:#c44536;background:transparent;border:1px solid #c4453644;padding:4px 10px;margin-left:4px;";
+resetBtn.onclick = startOver;
+$("summaryBtn").parentNode.insertBefore(resetBtn, $("summaryBtn").nextSibling);
+
+render();
+
+// Show a subtle restored notice if data was loaded
+if (hadSavedState && getTotalIdeas() > 0) {
+  var notice = document.createElement("div");
+  notice.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1a1a2e;color:#fff;font-family:monospace;font-size:12px;padding:8px 18px;border-radius:8px;z-index:100;opacity:1;transition:opacity 0.5s;";
+  notice.textContent = "✓ Your previous work has been restored";
+  document.body.appendChild(notice);
+  setTimeout(function(){ notice.style.opacity = "0"; }, 2500);
+  setTimeout(function(){ notice.remove(); }, 3200);
+}
+</script>
+
+</body>
+</html>
